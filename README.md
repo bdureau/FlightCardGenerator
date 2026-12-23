@@ -144,3 +144,7 @@ Exécuter quand même » au premier lancement.
 pip install pyinstaller
 pyinstaller --name FlightCard --windowed --add-data "flightcard/resources:flightcard/resources" main.py
 ```
+
+## Website
+
+Documentation and more information about my altimeters and my rocketry projects: [Bear Altimeters](https://bear.altimeter.bdureau.com/)
