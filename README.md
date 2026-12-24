@@ -1,144 +1,144 @@
 # FlightCard Generator
 
-Application de bureau (Python 3.10+ / PyQt6) qui génère, prévisualise et imprime une
-**carte de vol** (format Rocketry France / Tripoli) à partir de simulations
-**OpenRocket (`.ork`)** ou **RockSim (`.rkt`)**. Windows, macOS, Linux.
+Desktop application (Python 3.10+ / PyQt6) that generates, previews and prints a
+**flight card** (Rocketry France / Tripoli format) from **OpenRocket (`.ork`)** or
+**RockSim (`.rkt`)** simulations. Windows, macOS, Linux.
 
-## Démarrage rapide
+## Quick start
 
 ```bash
 python -m venv .venv
-# Windows : .venv\Scripts\activate     macOS/Linux : source .venv/bin/activate
+# Windows: .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python main.py                      # ou : python main.py ma_fusee.ork
+python main.py                      # or: python main.py my_rocket.ork
 ```
 
-Des fichiers d'exemple sont fournis dans `samples/` (régénérables avec
+Sample files are provided in `samples/` (they can be regenerated with
 `python tools/make_samples.py`).
 
-## Fonctionnalités
+## Features
 
-- Import par glisser-déposer ou *Fichier › Ouvrir* : `.ork` (ZIP, GZIP ou XML brut), `.rkt`,
-  et fiches `.xml` sauvegardées.
-- Choix de la simulation quand le fichier en contient plusieurs (et *Choisir une autre
-  simulation* ensuite, Ctrl+R).
-- Extraction : nom, longueur, diamètre, masse au décollage, CG, CP, marge statique, moteurs
-  (étages / cluster), impulsion, récupération, conditions, résultats, événements, avertissements,
-  courbe altitude / vitesse.
-- Tous les champs restent modifiables ; impulsion totale, Level, poussée moyenne, rapport
-  poussée/poids et marge statique se recalculent tant qu'ils ne sont pas modifiés à la main.
-- Profil pilote, historique des lieux et logo d'association sauvegardés dans le dossier de
-  données standard de l'OS (`settings.json`).
-- Interface FR / EN / ES / IT, détection de la langue système, changement à chaud ; langue
-  d'impression indépendante.
-- Aperçu en direct, aperçu avant impression, impression, export PDF ; page 1 = carte de vol,
-  page 2 (optionnelle) = annexe détaillée avec graphique.
-- Aide › Manuel utilisateur : ouvre le PDF de la langue active dans le lecteur PDF du système.
+- Import by drag and drop or *File › Open*: `.ork` (ZIP, GZIP or raw XML), `.rkt`,
+  and saved `.xml` cards.
+- Choice of the simulation when the file contains several of them (and *Choose another
+  simulation* afterwards, Ctrl+R).
+- Extraction: name, length, diameter, lift-off mass, CG, CP, static margin, motors
+  (stages / cluster), impulse, recovery, conditions, results, events, warnings,
+  altitude / speed curve.
+- All the fields can be modified; total impulse, Level, average thrust, thrust-to-weight
+  ratio and static margin are recalculated as long as they have not been modified by hand.
+- Flyer profile, history of the launch sites and association logo saved in the standard data
+  folder of the operating system (`settings.json`).
+- Interface in FR / EN / ES / IT, detection of the system language, language change without
+  restart; the print language is independent.
+- Live preview, print preview, printing, PDF export; page 1 = flight card,
+  page 2 (optional) = detailed appendix with graph.
+- Help › User manual: opens the PDF of the active language in the PDF reader of the system.
 
-## Arborescence
+## Project structure
 
 ```
-flightcard_app/
-├── main.py                     # lanceur
+FlightCardGenerator/
+├── main.py                     # launcher
 ├── requirements.txt
 ├── README.md
 ├── flightcard/
-│   ├── __init__.py / __main__.py / app.py
-│   ├── core/                   # métier, sans interface
-│   │   ├── models.py           # dataclasses issues du parsing
-│   │   ├── card.py             # schéma des champs + modèle FlightCard
-│   │   ├── mapping.py          # simulation → champs, calculs automatiques
-│   │   └── rocketry.py         # classes d'impulsion, niveaux Tripoli, poussée/poids
-│   ├── parsers/                # lecture .ork / .rkt
+│   ├── app.py
+│   ├── core/                   # business logic, no interface
+│   │   ├── models.py           # dataclasses filled by the parsers
+│   │   ├── card.py             # definition of the fields + FlightCard model
+│   │   ├── mapping.py          # simulation → fields, automatic calculations
+│   │   └── rocketry.py         # impulse classes, Tripoli levels, thrust-to-weight
+│   ├── parsers/                # .ork / .rkt reading
 │   │   ├── xmlutil.py  openrocket.py  rocksim.py
 │   ├── i18n/                   # catalog.py (FR/EN/ES/IT) + LanguageManager
-│   ├── storage/                # paths.py, settings.py (JSON), card_xml.py (fiches XML)
-│   ├── printing/renderer.py    # rendu QPainter : aperçu, impression, PDF
+│   ├── storage/                # paths.py, settings.py (JSON), card_xml.py (XML cards)
+│   ├── printing/renderer.py    # QPainter rendering: preview, printing, PDF
 │   ├── ui/                     # main_window.py, field_editors.py, widgets.py
 │   └── resources/
 │       ├── manuals/manual_{fr,en,es,it}.pdf
 │       └── icons/app.png
 ├── packaging/windows/
-│   ├── build_windows.bat       # compilation .exe + zip portable + installateur
-│   ├── FlightCard_win.spec     # spécification PyInstaller (icône, infos de version)
-│   └── FlightCard.iss          # script de l'installateur Inno Setup
+│   ├── build_windows.bat       # builds the .exe + portable zip + installer
+│   ├── FlightCard_win.spec     # PyInstaller specification (icon, version information)
+│   └── FlightCard.iss          # Inno Setup installer script
 ├── packaging/macos/
-│   ├── build_macos.sh          # compilation .app + .dmg (signature, notarisation)
-│   ├── FlightCard.spec         # spécification PyInstaller (Info.plist, types de fichiers)
-│   └── entitlements.plist      # droits pour le hardened runtime
+│   ├── build_macos.sh          # builds the .app + .dmg (signature, notarization)
+│   ├── FlightCard.spec         # PyInstaller specification (Info.plist, file types)
+│   └── entitlements.plist      # entitlements for the hardened runtime
 ├── tools/
-│   ├── build_resources.py      # régénère manuels PDF + icône
-│   ├── manual_content.py       # texte des manuels
-│   └── make_samples.py         # fichiers d'exemple
+│   ├── build_resources.py      # regenerates the PDF manuals + icon
+│   ├── manual_content.py       # text of the manuals
+│   └── make_samples.py         # sample files
 ├── samples/                    # demo_phenix.ork, demo_vega.rkt
 └── tests/test_core.py          # python -m unittest discover -s tests
 ```
 
-## Notes techniques
+## Technical notes
 
-- **OpenRocket** : la masse, le CG, le CP et la stabilité viennent des données de vol
-  enregistrées (valeurs au décollage / à la sortie de rampe). Si le fichier a été enregistré
-  sans données détaillées, l'application le signale et ces champs sont à saisir.
-  L'impulsion totale est intégrée sur la courbe de poussée quand l'échantillonnage le permet.
-- **RockSim** : format non documenté publiquement ; lecture tolérante (unités internes mm, g,
-  mm/s). Vérifiez les valeurs importées.
-- Les XML sont lus avec `defusedxml` (protection contre les entités malveillantes) et la
-  taille décompressée des archives `.ork` est plafonnée.
-- Chemins gérés via `pathlib` et `QStandardPaths` ; polices avec repli
+- **OpenRocket**: the mass, CG, CP and stability come from the recorded flight data
+  (values at lift-off / when leaving the launch rail). If the file was saved without
+  detailed data, the application tells you and these fields have to be filled in by hand.
+  The total impulse is integrated from the thrust curve when the sampling allows it.
+- **RockSim**: the format is not publicly documented; the reader is tolerant (internal units
+  mm, g, mm/s). Check the imported values.
+- The XML files are read with `defusedxml` (protection against malicious entities) and the
+  uncompressed size of the `.ork` archives is limited.
+- Paths are handled with `pathlib` and `QStandardPaths`; fonts fall back from
   Arial → Helvetica → Liberation Sans → DejaVu Sans → Segoe UI.
-- Ajouter une langue : ajouter une colonne à chaque entrée de `i18n/catalog.py` et le code
-  dans `LANGUAGES` ; les tests signalent toute traduction manquante.
+- To add a language: add a column to each entry of `i18n/catalog.py` and the code
+  in `LANGUAGES`; the tests report any missing translation.
 
-## Compilation macOS (.app + .dmg)
+## Building on macOS (.app + .dmg)
 
-À exécuter **sur un Mac** (macOS 12 ou plus, Python 3.10+ de python.org ou Homebrew,
-Command Line Tools : `xcode-select --install`) :
+To be run **on a Mac** (macOS 12 or later, Python 3.10+ from python.org or Homebrew,
+Command Line Tools: `xcode-select --install`):
 
 ```bash
 chmod +x packaging/macos/build_macos.sh
-./packaging/macos/build_macos.sh                 # architecture du Mac, signature ad hoc
+./packaging/macos/build_macos.sh                 # architecture of the Mac, ad hoc signature
 ```
 
-Résultat : `dist/FlightCard.app` et `dist/FlightCard-<version>-<arch>.dmg`.
+Result: `dist/FlightCard.app` and `dist/FlightCard-<version>-<arch>.dmg`.
 
-| Option | Effet |
+| Option | Effect |
 |---|---|
-| `--arch arm64 \| x86_64 \| universal2` | architecture cible (universal2 : Python et Qt universels requis) |
-| `--sign "Developer ID Application: Nom (TEAMID)"` | signature avec « hardened runtime » |
-| `--notarize PROFIL` | notarisation Apple + agrafage du ticket (après `xcrun notarytool store-credentials PROFIL`) |
-| `--no-dmg`, `--skip-tests`, `--clean`, `--python /chemin/python3` | variantes |
+| `--arch arm64 \| x86_64 \| universal2` | target architecture (universal2: universal Python and Qt required) |
+| `--sign "Developer ID Application: Name (TEAMID)"` | signature with the "hardened runtime" |
+| `--notarize PROFILE` | Apple notarization + stapling of the ticket (after `xcrun notarytool store-credentials PROFILE`) |
+| `--no-dmg`, `--skip-tests`, `--clean`, `--python /path/python3` | variants |
 
-Le script crée son propre environnement virtuel (`packaging/macos/.venv-build`), lance les
-tests, génère l'icône `.icns`, compile avec `packaging/macos/FlightCard.spec`, signe, vérifie
-le bundle puis crée le DMG. Le bundle déclare les types `.ork`, `.rkt` et `.xml` : double-clic
-ou « Ouvrir avec » dans le Finder ouvre directement le fichier dans l'application.
+The script creates its own virtual environment (`packaging/macos/.venv-build`), runs the
+tests, generates the `.icns` icon, builds with `packaging/macos/FlightCard.spec`, signs, checks
+the bundle and then creates the DMG. The bundle declares the `.ork`, `.rkt` and `.xml` types:
+double-click or "Open with" in the Finder opens the file directly in the application.
 
-Sans certificat Apple, l'application se lance sur le Mac qui l'a compilée ; sur un autre Mac,
-faire clic droit › Ouvrir la première fois (ou
+Without an Apple certificate, the application starts on the Mac that built it; on another Mac,
+right-click › Open the first time (or
 `xattr -dr com.apple.quarantine /Applications/FlightCard.app`).
 
-## Compilation Windows (.exe, portable, installateur)
+## Building on Windows (.exe, portable, installer)
 
-Sur un PC Windows 10/11 avec Python 3.10+ **64 bits** (python.org, case « Add python.exe to
-PATH » cochée), double-cliquer sur `packaging\windows\build_windows.bat`, ou :
+On a Windows 10/11 PC with **64-bit** Python 3.10+ (python.org, "Add python.exe to PATH"
+ticked), double-click on `packaging\windows\build_windows.bat`, or:
 
 ```bat
-packaging\windows\build_windows.bat            :: options : /clean /skiptests /noinstaller /nopause /python CHEMIN
+packaging\windows\build_windows.bat            :: options: /clean /skiptests /noinstaller /nopause /python PATH
 ```
 
-Résultats dans `dist\` :
+Results in `dist\`:
 
-- `FlightCard\FlightCard.exe` : le programme (avec son dossier `_internal`) ;
-- `FlightCard-<version>-win64-portable.zip` : version portable, à décompresser n'importe où ;
-- `FlightCard-Setup-<version>-win64.exe` : installateur (menu Démarrer, icône de bureau,
-  « Ouvrir avec » pour `.ork` / `.rkt`, désinstallation), si
-  [Inno Setup 6](https://jrsoftware.org/isdl.php) est installé (`winget install JRSoftware.InnoSetup`).
+- `FlightCard\FlightCard.exe`: the program (with its `_internal` folder);
+- `FlightCard-<version>-win64-portable.zip`: portable version, to be unzipped anywhere;
+- `FlightCard-Setup-<version>-win64.exe`: installer (Start menu, desktop icon,
+  "Open with" for `.ork` / `.rkt`, uninstallation), if
+  [Inno Setup 6](https://jrsoftware.org/isdl.php) is installed (`winget install JRSoftware.InnoSetup`).
 
-Signature facultative : définir `FC_SIGN_PFX` et `FC_SIGN_PASS` (certificat `.pfx`, `signtool`
-du Windows SDK). Sans signature, SmartScreen demande « Informations complémentaires ›
-Exécuter quand même » au premier lancement.
+Optional signature: set `FC_SIGN_PFX` and `FC_SIGN_PASS` (`.pfx` certificate, `signtool`
+from the Windows SDK). Without a signature, SmartScreen asks for "More info › Run anyway"
+at the first start.
 
-## Exécutable Linux (optionnel)
+## Linux executable (optional)
 
 ```bash
 pip install pyinstaller
